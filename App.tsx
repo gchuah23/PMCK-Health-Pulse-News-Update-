@@ -26,6 +26,9 @@ const QUERIES: Record<ActiveTab, { query: string; exclusion?: string }> = {
 const SUPABASE_URL = 'https://xaewomwwfbkvtwfljdcx.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhhZXdvbXd3ZmJrdnR3ZmxqZGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMzg1MzMsImV4cCI6MjA3NjgxNDUzM30.C9JEWV-XvELgT8Nus_t-t4qz1UWyVuitZJ_854VlDLY';
 
+// Check for the Gemini API key at the module level.
+const API_KEY = process.env.API_KEY;
+
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('pmck');
   const [news, setNews] = useState<NewsArticle[]>([]);
@@ -34,6 +37,24 @@ const App: React.FC = () => {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedMonth, setSelectedMonth] = useState<string>('All Months');
+
+  // If the API key is not available in the environment, render a helpful error message.
+  // This prevents the app from crashing to a blank screen on deployment.
+  if (!API_KEY) {
+    return (
+      <div className="min-h-screen bg-yellow-50 font-sans flex items-center justify-center p-4">
+        <div className="text-center py-10 px-6 bg-red-100 border border-red-400 text-red-700 rounded-lg max-w-2xl shadow-lg">
+          <h3 className="text-2xl font-bold">Configuration Error</h3>
+          <p className="mt-2">
+            The Google Gemini API key is missing from the deployment environment.
+          </p>
+          <p className="mt-4 text-sm text-slate-700">
+            This application requires an API key to function. Please ensure that the <code>API_KEY</code> environment variable is correctly set in your hosting provider's settings (e.g., Netlify). The app will not work until this is configured.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   useEffect(() => {
     initializeSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY);
